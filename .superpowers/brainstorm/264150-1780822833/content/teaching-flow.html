@@ -1,0 +1,65 @@
+<h2>java-mastery 流程 UI 化</h2>
+<p class="subtitle">目标：后续学习、交互、反馈、进度更新全部在应用内完成，不再回到 Codex 输入 SKILL 命令。</p>
+
+<div class="mockup">
+  <div class="mockup-header">Learning Runtime State Machine</div>
+  <div class="mockup-body">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;color:#172033">
+      <div style="border:1px solid #8aa4bd;border-radius:10px;padding:14px;background:#f6fbff">
+        <div class="label">1. Explore</div>
+        <h3 style="color:#102033">知识星系</h3>
+        <p>浏览 Arc、Milestone、Concept。点击节点高亮前置依赖、下游解锁、跨弧桥接。</p>
+      </div>
+      <div style="border:1px solid #9a9870;border-radius:10px;padding:14px;background:#fffbea">
+        <div class="label">2. Start Session</div>
+        <h3 style="color:#2c240c">进入教学</h3>
+        <p>选择概念后，本地 runtime 检查 prerequisite、Concept Tracking、G0/G6/G8 gates。</p>
+      </div>
+      <div style="border:1px solid #87a982;border-radius:10px;padding:14px;background:#f2fff1">
+        <div class="label">3. Teach + Verify</div>
+        <h3 style="color:#17331a">三层教学</h3>
+        <p>Mechanism → Design → Engineering，每层都流式讲解、要求用户预测/解释/计算。</p>
+      </div>
+      <div style="border:1px solid #ad8d8d;border-radius:10px;padding:14px;background:#fff4f4">
+        <div class="label">4. Persist</div>
+        <h3 style="color:#321818">状态落盘</h3>
+        <p>Session 结束时更新 progress、session note、spaced repetition 和 audit quick-check。</p>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;display:grid;grid-template-columns:1fr 1fr;gap:14px;color:#172033">
+      <div style="border:1px solid #c8d2dc;border-radius:10px;padding:14px;background:#ffffff">
+        <div class="label">Session UI</div>
+        <h3 style="color:#102033">不是聊天框，而是教学工作台</h3>
+        <p>左侧保留节点上下文；中间是当前 Layer 的讲解、问题、用户答案和反馈；右侧是 Gate、进度、代码实验、生产数字和连接图。</p>
+      </div>
+      <div style="border:1px solid #c8d2dc;border-radius:10px;padding:14px;background:#ffffff">
+        <div class="label">Agent Runtime</div>
+        <h3 style="color:#102033">模型只负责推理，流程由 runtime 控制</h3>
+        <p>runtime 决定下一步状态、允许哪些工具、何时写文件、何时进入 correction loop，避免把 gate 逻辑完全交给模型自由发挥。</p>
+      </div>
+    </div>
+
+    <div style="margin-top:18px;color:#172033;border:1px solid #c8d2dc;border-radius:10px;padding:14px;background:#ffffff">
+      <div class="label">Minimum MVP Scope</div>
+      <p><strong>只做 Learn 流程：</strong>Arc → Concept Pool → 三层教学 → 每层交互验证 → Session closeout。Review/Drill/Audit full gate 可以先作为数据模型和扩展点，但不进入第一版交互闭环。</p>
+    </div>
+  </div>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="approve-flow" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Approve This Flow</h3>
+      <p>MVP 聚焦 Learn，不做 Review/Drill/Verify 全功能，但数据模型预留。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="expand-flow" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Expand MVP Scope</h3>
+      <p>把 Review、Drill 或 Verify 也放进第一版闭环。</p>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,82 @@
+<h2>UI 信息架构与视觉约束</h2>
+<p class="subtitle">第一版只面向桌面端：左侧探索知识结构，右侧/底部进入教学工作台。视觉目标是沉浸但可学习，不做纯炫技。</p>
+
+<div class="mockup">
+  <div class="mockup-header">Primary Screen Layout</div>
+  <div class="mockup-body">
+    <div style="height:460px;border:1px solid #c8d2dc;border-radius:12px;overflow:hidden;background:#f8fafc;color:#132033;display:grid;grid-template-rows:52px 1fr 96px">
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:0 18px;border-bottom:1px solid #d8e1ea;background:#ffffff">
+        <div style="font-weight:700">Knowledge Galaxy</div>
+        <div style="display:flex;gap:10px;font-size:13px">
+          <span>Search</span><span>Provider</span><span>Progress</span><span>Settings</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:260px 1fr 360px;min-height:0">
+        <div style="border-right:1px solid #d8e1ea;background:#f1f5f9;padding:14px">
+          <div class="label">Arc Navigator</div>
+          <div class="placeholder">Arc list + milestone filters</div>
+          <div class="placeholder">Due / weak / unlocked filters</div>
+          <div class="placeholder">Legend: status + complexity</div>
+        </div>
+        <div style="position:relative;background:#0b1020;color:#eaf2ff;padding:16px">
+          <div style="position:absolute;inset:16px;border:1px dashed #4b6380;border-radius:14px;display:flex;align-items:center;justify-content:center">
+            3D Galaxy Canvas
+          </div>
+          <div style="position:absolute;left:28px;bottom:28px;background:#ffffff;color:#132033;border-radius:8px;padding:10px 12px">Selected path: prerequisite / bridge / unlock</div>
+        </div>
+        <div style="border-left:1px solid #d8e1ea;background:#ffffff;padding:14px">
+          <div class="label">Concept Inspector</div>
+          <h3 style="color:#132033">Mark Word bit layout</h3>
+          <div class="placeholder">Complexity, status, mastery, prerequisites</div>
+          <div class="placeholder">Tabs: Mechanism / Design / Engineering</div>
+          <div class="placeholder">Start Learn Session</div>
+        </div>
+      </div>
+      <div style="border-top:1px solid #d8e1ea;background:#fffbea;padding:14px">
+        <strong>Session Dock</strong>
+        <span style="margin-left:12px">进入教学后展开为可拖拽/可最大化工作台，承载流式讲解、回答输入、反馈、代码实验和进度写入。</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="section" style="color:#172033">
+  <h3>视觉规则</h3>
+  <div class="pros-cons">
+    <div class="pros">
+      <h4>Use</h4>
+      <ul>
+        <li>状态用颜色 + 形态 + 纹理共同表达，不只靠色相。</li>
+        <li>lucide-react 图标替代 emoji。</li>
+        <li>右侧教学面板用高对比阅读层，保证长文本可读。</li>
+        <li>3D canvas 做沉浸，工具控件保持安静、稳定尺寸。</li>
+      </ul>
+    </div>
+    <div class="cons">
+      <h4>Avoid</h4>
+      <ul>
+        <li>整页蓝紫霓虹 + glass cards 的单一风格。</li>
+        <li>说明性大按钮、营销式 hero、嵌套卡片。</li>
+        <li>依赖移动端布局；第一版只验收桌面宽度。</li>
+        <li>未截图验证就宣称 UI 完成。</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="options">
+  <div class="option" data-choice="approve-ui" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Approve UI Structure</h3>
+      <p>3D 地图为主屏，教学工作台从底部/右侧进入，阅读层保持高对比。</p>
+    </div>
+  </div>
+  <div class="option" data-choice="change-ui" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Needs UI Changes</h3>
+      <p>布局、视觉方向或桌面-only 边界需要调整。</p>
+    </div>
+  </div>
+</div>

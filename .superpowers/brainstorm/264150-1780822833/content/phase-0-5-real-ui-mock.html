@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge Galaxy Phase 0.5 Mock</title>
+<style>
+  :root {
+    --space: #090b10;
+    --space-2: #10141c;
+    --ink: #172033;
+    --paper: #f6f2e8;
+    --paper-2: #fffaf0;
+    --line: #d6cdbb;
+    --muted: #6d756f;
+    --java: #d0472d;
+    --steel: #3c7483;
+    --verdant: #2f8f5b;
+    --amber: #c99428;
+    --violet: #7a5fa8;
+    --cyan: #47a6b6;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: #111;
+    color: var(--ink);
+    font-family: Inter, "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+    overflow: auto;
+  }
+  .stage {
+    width: min(100vw, 3840px);
+    min-height: min(100vh, 2160px);
+    padding: 28px;
+    background:
+      radial-gradient(circle at 72% 28%, rgba(71,166,182,.24), transparent 22%),
+      radial-gradient(circle at 28% 70%, rgba(208,71,45,.18), transparent 18%),
+      linear-gradient(135deg, #07090e 0%, #12151d 45%, #0d1016 100%);
+  }
+  .app {
+    height: calc(100vh - 56px);
+    min-height: 980px;
+    display: grid;
+    grid-template-rows: 72px 1fr 220px;
+    border: 1px solid rgba(246,242,232,.18);
+    background: rgba(7,9,14,.82);
+    box-shadow: 0 28px 80px rgba(0,0,0,.45);
+  }
+  .topbar {
+    display: grid;
+    grid-template-columns: 360px 1fr 520px;
+    align-items: center;
+    gap: 22px;
+    padding: 0 24px;
+    border-bottom: 1px solid rgba(246,242,232,.16);
+    color: #f8efe0;
+  }
+  .brand { font-size: 22px; font-weight: 760; letter-spacing: 0; }
+  .search {
+    height: 42px;
+    border: 1px solid rgba(246,242,232,.22);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    padding: 0 14px;
+    color: #bfc9c1;
+    background: rgba(255,255,255,.05);
+  }
+  .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .metric {
+    border: 1px solid rgba(246,242,232,.18);
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: rgba(255,255,255,.045);
+  }
+  .metric b { display:block; color:#f8efe0; font-size:18px; }
+  .metric span { color:#aeb8b0; font-size:12px; }
+  .main {
+    display: grid;
+    grid-template-columns: 340px 1fr 470px;
+    min-height: 0;
+  }
+  .left, .right {
+    background: var(--paper);
+    color: var(--ink);
+    padding: 18px;
+    overflow: hidden;
+  }
+  .left { border-right: 1px solid var(--line); }
+  .right { border-left: 1px solid var(--line); }
+  .section-title {
+    font-size: 12px;
+    color: #697268;
+    text-transform: uppercase;
+    font-weight: 740;
+    margin: 0 0 10px;
+  }
+  .arc {
+    display: grid;
+    grid-template-columns: 42px 1fr 54px;
+    align-items: center;
+    gap: 10px;
+    padding: 10px;
+    border: 1px solid #ded4bf;
+    border-radius: 8px;
+    background: #fffaf0;
+    margin-bottom: 8px;
+  }
+  .arc .num {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: grid; place-items: center;
+    color: #fff;
+    background: var(--steel);
+    font-weight: 800;
+  }
+  .arc.active { border-color: var(--java); box-shadow: inset 3px 0 0 var(--java); }
+  .arc small { color: var(--muted); }
+  .pct { text-align: right; font-variant-numeric: tabular-nums; color: var(--verdant); font-weight: 800; }
+  .galaxy {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(255,250,240,.07), transparent 38%),
+      linear-gradient(180deg, var(--space-2), var(--space));
+  }
+  .gridline {
+    position:absolute; inset:0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.04) 1px, transparent 1px);
+    background-size: 64px 64px;
+    mask-image: radial-gradient(circle at center, black 0, transparent 68%);
+  }
+  .orbit {
+    position:absolute;
+    border: 1px solid rgba(246,242,232,.16);
+    border-radius:50%;
+    transform: translate(-50%, -50%) rotateX(62deg);
+  }
+  .o1 { left:50%; top:50%; width:760px; height:260px; }
+  .o2 { left:50%; top:50%; width:1180px; height:420px; }
+  .o3 { left:50%; top:50%; width:1540px; height:590px; }
+  .node {
+    position:absolute;
+    width: 22px; height:22px; border-radius:50%;
+    background: var(--amber);
+    box-shadow: 0 0 18px currentColor;
+  }
+  .node.mastered { background: var(--verdant); color: var(--verdant); }
+  .node.learning { background: var(--amber); color: var(--amber); }
+  .node.blank { background: var(--java); color: var(--java); opacity:.82; }
+  .node.corner { width:34px; height:34px; background: var(--violet); color: var(--violet); }
+  .node.selected {
+    width:42px; height:42px;
+    border: 3px solid #f6f2e8;
+    background: var(--cyan);
+    color: var(--cyan);
+  }
+  .label {
+    position:absolute;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: #fffaf0;
+    color: var(--ink);
+    font-size: 13px;
+    box-shadow: 0 12px 30px rgba(0,0,0,.22);
+    white-space: nowrap;
+  }
+  .path {
+    position:absolute;
+    height:2px;
+    background: linear-gradient(90deg, transparent, var(--cyan), var(--amber), transparent);
+    transform-origin:left center;
+    opacity:.9;
+  }
+  .panel-card {
+    background: #fffaf0;
+    border: 1px solid #ded4bf;
+    border-radius: 8px;
+    padding: 14px;
+    margin-bottom: 12px;
+  }
+  .concept-title { font-size: 24px; font-weight: 820; margin:0 0 6px; }
+  .badges { display:flex; gap:8px; flex-wrap:wrap; margin:12px 0; }
+  .badge {
+    border-radius:999px;
+    padding: 5px 9px;
+    font-size:12px;
+    font-weight:740;
+    color:#fff;
+    background: var(--steel);
+  }
+  .badge.red { background: var(--java); }
+  .badge.green { background: var(--verdant); }
+  .badge.gold { background: var(--amber); color:#2b2108; }
+  .tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin:12px 0; }
+  .tab {
+    border:1px solid #d7cbb5;
+    background:#f4ead8;
+    border-radius:8px;
+    padding:9px;
+    text-align:center;
+    font-weight:760;
+  }
+  .tab.active { background: #182435; color:#fff; border-color:#182435; }
+  .button {
+    height:42px;
+    border:0;
+    border-radius:8px;
+    background: var(--java);
+    color:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:820;
+    margin-top:12px;
+  }
+  .session {
+    display:grid;
+    grid-template-columns: 420px 1fr 520px;
+    gap:16px;
+    padding: 16px 18px;
+    background: var(--paper-2);
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+  }
+  .session-card {
+    background:#fff;
+    border:1px solid #ded4bf;
+    border-radius:8px;
+    padding:14px;
+    overflow:hidden;
+  }
+  .prompt {
+    padding:12px 14px;
+    border-left:4px solid var(--steel);
+    background:#eef6f7;
+    line-height:1.5;
+  }
+  .answer {
+    margin-top:12px;
+    min-height:58px;
+    border:1px solid #d8ccb8;
+    border-radius:8px;
+    padding:12px;
+    color:#6d756f;
+    background:#fbf7ef;
+  }
+  .timeline { display:grid; gap:9px; }
+  .step {
+    display:grid;
+    grid-template-columns:28px 1fr;
+    gap:8px;
+    align-items:center;
+    font-size:14px;
+  }
+  .dot {
+    width:22px; height:22px; border-radius:50%;
+    background:#d8ccb8;
+  }
+  .step.done .dot { background:var(--verdant); }
+  .step.active .dot { background:var(--java); box-shadow:0 0 0 4px rgba(208,71,45,.14); }
+  code { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">Java Knowledge Galaxy</div>
+      <div class="search">Search concepts, arcs, bridges...  /  Mark Word</div>
+      <div class="metrics">
+        <div class="metric"><b>18</b><span>Arcs</span></div>
+        <div class="metric"><b>412</b><span>Concepts</span></div>
+        <div class="metric"><b>3</b><span>Due</span></div>
+        <div class="metric"><b>GPT-compatible</b><span>Provider</span></div>
+      </div>
+    </div>
+
+    <div class="main">
+      <aside class="left">
+        <div class="section-title">Arc Navigator</div>
+        <div class="arc active"><div class="num">1</div><div><strong>The Truth About Objects</strong><br><small>Object header, layout, identity</small></div><div class="pct">38%</div></div>
+        <div class="arc"><div class="num">2</div><div><strong>Java Back Doors</strong><br><small>Reflection, annotations, generics</small></div><div class="pct">0%</div></div>
+        <div class="arc"><div class="num">3</div><div><strong>Collections Philosophy</strong><br><small>Map, List, Stream, contracts</small></div><div class="pct">12%</div></div>
+        <div class="arc"><div class="num">5</div><div><strong>Concurrency</strong><br><small>JMM, locks, pools, async</small></div><div class="pct">0%</div></div>
+        <div class="arc"><div class="num">9</div><div><strong>Spring Soul</strong><br><small>IoC, DI, AOP, lifecycle</small></div><div class="pct">0%</div></div>
+        <div class="panel-card" style="margin-top:16px">
+          <div class="section-title">Filters</div>
+          <div class="badges"><span class="badge green">Taught</span><span class="badge gold">Learning</span><span class="badge red">Untaught</span></div>
+          <p style="font-size:14px;line-height:1.55">当前只展示 Arc 1 的 M1-M3。节点大小表示 complexity，连线表示 prerequisite 和 bridge。</p>
+        </div>
+      </aside>
+
+      <main class="galaxy">
+        <div class="gridline"></div>
+        <div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div>
+        <div class="path" style="left:47%;top:49%;width:250px;transform:rotate(-18deg)"></div>
+        <div class="path" style="left:38%;top:53%;width:360px;transform:rotate(22deg)"></div>
+        <div class="node mastered" style="left:43%;top:46%"></div>
+        <div class="node learning selected" style="left:50%;top:50%"></div>
+        <div class="node blank" style="left:59%;top:43%"></div>
+        <div class="node corner" style="left:61%;top:58%"></div>
+        <div class="node mastered" style="left:36%;top:57%"></div>
+        <div class="node blank" style="left:28%;top:40%"></div>
+        <div class="node learning" style="left:70%;top:64%"></div>
+        <div class="node blank" style="left:22%;top:66%"></div>
+        <div class="node mastered" style="left:74%;top:34%"></div>
+        <div class="label" style="left:52%;top:47%">Mark Word bit layout · M1 · heavy</div>
+        <div class="label" style="left:62%;top:40%">Compressed oops</div>
+        <div class="label" style="left:63%;top:60%">equals / hashCode contract</div>
+      </main>
+
+      <aside class="right">
+        <div class="section-title">Concept Inspector</div>
+        <div class="panel-card">
+          <h2 class="concept-title">Mark Word bit layout</h2>
+          <p style="line-height:1.55;margin:0">对象头中最关键的 64-bit 元数据区域：锁状态、hashCode、GC age 与标记位共用同一块空间。</p>
+          <div class="badges"><span class="badge red">heavy</span><span class="badge gold">M1</span><span class="badge">Arc 1</span></div>
+          <div class="tabs"><div class="tab active">Mechanism</div><div class="tab">Design</div><div class="tab">Engineering</div></div>
+          <div class="panel-card" style="background:#f7efe1;margin:0">
+            <code>[unused:25][hash:31][age:4][biased:1][lock:2]</code>
+          </div>
+          <div class="button">Start Learn Session</div>
+        </div>
+        <div class="panel-card">
+          <div class="section-title">Connected Paths</div>
+          <p><strong>Prerequisites:</strong> Object allocation path, Klass pointer</p>
+          <p><strong>Bridges:</strong> synchronized implementation, JIT lock optimization, GC age promotion</p>
+        </div>
+      </aside>
+    </div>
+
+    <section class="session">
+      <div class="session-card">
+        <div class="section-title">Learn State</div>
+        <div class="timeline">
+          <div class="step done"><div class="dot"></div><div>Gate check passed</div></div>
+          <div class="step active"><div class="dot"></div><div>Layer 1: Mechanism</div></div>
+          <div class="step"><div class="dot"></div><div>Layer 2: Design rationale</div></div>
+          <div class="step"><div class="dot"></div><div>Layer 3: Production impact</div></div>
+        </div>
+      </div>
+      <div class="session-card">
+        <div class="section-title">Agent Teaching Stream</div>
+        <div class="prompt">预测：如果一个对象先调用 <code>hashCode()</code>，再进入 <code>synchronized</code>，Mark Word 为什么不能继续使用 biased locking？请先说明位布局冲突。</div>
+        <div class="answer">你的回答会在这里输入。Runtime 会根据 java-mastery Gate 评价，而不是简单聊天。</div>
+      </div>
+      <div class="session-card">
+        <div class="section-title">Production Anchor</div>
+        <p style="line-height:1.55;margin-top:0">场景：10M 个短生命周期对象，8GB heap，锁竞争从 0.1% 升到 8%。你需要判断对象头状态变化是否会放大锁膨胀和 GC 压力。</p>
+        <div class="badges"><span class="badge green">numbers required</span><span class="badge">decision required</span></div>
+      </div>
+    </section>
+  </div>
+</div>
+</body>
+</html>

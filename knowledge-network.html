@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>我的 Java 资深工程师知识网络 · v1</title>
+<style>
+  :root{
+    --bg:#0d1117; --panel:#161b22; --border:#30363d; --text:#e6edf3; --muted:#8b949e;
+    --have:#3fb950; --half:#d29922; --none:#f85149; --edge:#30363d; --edge-active:#58a6ff;
+    --accent:#58a6ff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:-apple-system,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif;
+       background:var(--bg);color:var(--text);height:100vh;overflow:hidden;display:flex;flex-direction:column}
+  header{padding:14px 20px;border-bottom:1px solid var(--border);background:var(--panel);flex:none}
+  h1{margin:0 0 4px;font-size:18px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:10px}
+  .barrow{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .progress{flex:1;min-width:200px;height:10px;background:#21262d;border-radius:6px;overflow:hidden}
+  .progress > div{height:100%;background:linear-gradient(90deg,var(--have),var(--accent));width:0;transition:width .8s}
+  .pct{font-variant-numeric:tabular-nums;font-weight:600}
+  .legend{display:flex;gap:14px;font-size:12px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:5px}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block}
+  .main{flex:1;display:flex;min-height:0}
+  #graph{flex:1;position:relative;overflow:auto;padding:18px 24px 24px}
+  #crumb{position:relative;z-index:3;font-size:13px;margin-bottom:14px;color:var(--muted);display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  #crumb a{color:var(--accent);cursor:pointer;text-decoration:none}
+  #crumb a:hover{text-decoration:underline}
+  #edges{position:absolute;top:0;left:0;pointer-events:none;z-index:1}
+  .clusters{position:relative;z-index:2;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));
+            gap:20px;align-items:start}
+  .cluster{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px}
+  .cluster h3{margin:0 0 10px;font-size:14px;color:var(--accent);display:flex;justify-content:space-between}
+  .cluster h3 small{color:var(--muted);font-weight:400}
+  .node{display:flex;align-items:center;gap:8px;padding:7px 10px;margin:5px 0;border-radius:8px;
+        background:#0d1117;border:1px solid var(--border);cursor:pointer;font-size:13px;
+        transition:all .15s;position:relative}
+  .node:hover{border-color:var(--accent);transform:translateX(2px)}
+  .node .lv{width:9px;height:9px;border-radius:50%;flex:none}
+  .node .lbl{flex:1}
+  .node.has-children .lbl::after{content:"▸";color:var(--accent);margin-left:6px;font-weight:700}
+  .node.dim{opacity:.25}
+  .node.sel{border-color:var(--accent);box-shadow:0 0 0 2px rgba(88,166,255,.35)}
+  .node.nbr{border-color:var(--accent)}
+  .lv.have{background:var(--have)} .lv.half{background:var(--half)} .lv.none{background:var(--none)}
+  #panel{width:340px;flex:none;background:var(--panel);border-left:1px solid var(--border);
+         padding:20px;overflow:auto}
+  #panel h2{margin:0 0 6px;font-size:17px}
+  .tag{display:inline-block;font-size:12px;padding:2px 10px;border-radius:20px;margin-bottom:14px}
+  .tag.have{background:rgba(63,185,80,.15);color:var(--have)}
+  .tag.half{background:rgba(210,153,34,.15);color:var(--half)}
+  .tag.none{background:rgba(248,81,73,.15);color:var(--none)}
+  .panel-sec{margin:16px 0}
+  .panel-sec .h{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+  .panel-sec p{margin:0;font-size:14px;line-height:1.6}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{font-size:12px;padding:3px 9px;border-radius:6px;background:#0d1117;border:1px solid var(--border);cursor:pointer}
+  .chip:hover{border-color:var(--accent)}
+  .drillbtn{margin-top:14px;width:100%;padding:11px;border-radius:9px;border:1px solid var(--accent);
+            background:rgba(88,166,255,.12);color:var(--accent);font-size:14px;cursor:pointer;font-weight:600}
+  .drillbtn:hover{background:rgba(88,166,255,.22)}
+  .cta{margin-top:14px;padding:14px;border-radius:10px;background:rgba(88,166,255,.08);
+       border:1px solid rgba(88,166,255,.3);font-size:13px;line-height:1.6}
+  .cta code{background:#0d1117;padding:2px 7px;border-radius:5px;color:var(--accent)}
+  .empty{color:var(--muted);font-size:14px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1>我的 Java 资深工程师 · 知识网络 <span style="color:var(--muted);font-weight:400;font-size:13px">v1 — 全骨架可下钻</span></h1>
+  <div class="sub">绿=已掌握 · 黄=半懂 · 红=空白 &nbsp;|&nbsp; 带 ▸ 的节点可<b style="color:var(--accent)">下钻</b>进概念池 &nbsp;|&nbsp; 点节点看详情</div>
+  <div class="barrow">
+    <div class="progress"><div id="bar"></div></div>
+    <div class="pct"><span id="pct">0</span>% 点亮(总图层)</div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--have)"></i>已掌握</span>
+      <span><i class="dot" style="background:var(--half)"></i>半懂</span>
+      <span><i class="dot" style="background:var(--none)"></i>空白</span>
+    </div>
+  </div>
+</header>
+<div class="main">
+  <div id="graph">
+    <div id="crumb"></div>
+    <svg id="edges"></svg>
+    <div class="clusters" id="clusters"></div>
+  </div>
+  <div id="panel"></div>
+</div>
+
+<script src="knowledge-data.js"></script>
+<script>
+// ============ INDEX (recursive) ============
+const byId={}, dependents={};
+(function walk(nodes){nodes.forEach(n=>{byId[n.id]=n; if(n.children) walk(n.children);});})(DATA.flatMap(c=>c.nodes));
+Object.values(byId).forEach(n=>(n.deps||[]).forEach(d=>{(dependents[d]=dependents[d]||[]).push(n.id);}));
+
+// ============ PROGRESS (top layer only) ============
+const W={have:1,half:.5,none:0};
+let score=0,total=0;
+DATA.forEach(c=>c.nodes.forEach(n=>{score+=W[n.lv];total++;}));
+const pct=Math.round(score/total*100);
+setTimeout(()=>{document.getElementById('bar').style.width=pct+'%';document.getElementById('pct').textContent=pct;},150);
+
+// ============ VIEW STATE ============
+const graph=document.getElementById('graph'), svg=document.getElementById('edges');
+const cont=document.getElementById('clusters'), crumb=document.getElementById('crumb');
+let navStack=[];
+let curEdges=[];
+let sel=null;
+
+function currentClusters(){
+  if(navStack.length===0) return DATA;
+  const n=byId[navStack[navStack.length-1]];
+  return [{id:'_drill',title:n.label+' · 概念池',nodes:n.children}];
+}
+function renderCrumb(){
+  let html='<a onclick="goRoot()">总图</a>';
+  navStack.forEach((id,i)=>{
+    if(i===navStack.length-1) html+=' › <b style="color:var(--text)">'+byId[id].label+'</b>';
+    else html+=' › <a onclick="goTo('+i+')">'+byId[id].label+'</a>';
+  });
+  crumb.innerHTML=html;
+}
+function renderClusters(){
+  const clusters=currentClusters();
+  cont.innerHTML='';
+  clusters.forEach(c=>{
+    const greens=c.nodes.filter(n=>n.lv==='have').length;
+    const div=document.createElement('div');div.className='cluster';
+    div.innerHTML='<h3>'+c.title+'<small>'+greens+'/'+c.nodes.length+' 绿</small></h3>';
+    c.nodes.forEach(n=>{
+      const el=document.createElement('div');
+      el.className='node'+(n.children?' has-children':'');
+      el.id='node-'+n.id;
+      el.innerHTML='<span class="lv '+n.lv+'"></span><span class="lbl">'+n.label+'</span>';
+      el.onclick=()=>select(n.id);
+      div.appendChild(el);
+    });
+    cont.appendChild(div);
+  });
+}
+function computeEdges(){
+  const vis=new Set();currentClusters().forEach(c=>c.nodes.forEach(n=>vis.add(n.id)));
+  curEdges=[];
+  currentClusters().forEach(c=>c.nodes.forEach(n=>(n.deps||[]).forEach(d=>{if(vis.has(d))curEdges.push({from:d,to:n.id});})));
+}
+function center(id){const el=document.getElementById('node-'+id);const g=graph.getBoundingClientRect();const r=el.getBoundingClientRect();
+  return {x:r.left-g.left+r.width/2+graph.scrollLeft,y:r.top-g.top+r.height/2+graph.scrollTop};}
+function drawEdges(){
+  svg.setAttribute('width',graph.scrollWidth);svg.setAttribute('height',graph.scrollHeight);svg.innerHTML='';
+  curEdges.forEach(e=>{
+    const a=center(e.from),b=center(e.to),mx=(a.x+b.x)/2;
+    const p=document.createElementNS('http://www.w3.org/2000/svg','path');
+    p.setAttribute('d','M'+a.x+','+a.y+' C'+mx+','+a.y+' '+mx+','+b.y+' '+b.x+','+b.y);
+    p.setAttribute('fill','none');p.setAttribute('stroke','var(--edge)');p.setAttribute('stroke-width','1.5');
+    p.dataset.from=e.from;p.dataset.to=e.to;p.style.opacity='.5';svg.appendChild(p);
+  });
+  if(sel)highlight(sel);
+}
+function renderCurrent(){renderCrumb();renderClusters();computeEdges();drawEdges();}
+
+// ============ NAV ============
+function drill(id){navStack.push(id);sel=null;renderCurrent();panelHint(byId[id]);graph.scrollTop=0;}
+function goRoot(){navStack=[];sel=null;renderCurrent();panelDefault();}
+function goTo(i){navStack=navStack.slice(0,i+1);sel=null;renderCurrent();panelHint(byId[navStack[i]]);}
+window.drill=drill;window.goRoot=goRoot;window.goTo=goTo;window.select=select;
+
+// ============ SELECT / PANEL ============
+function highlight(id){
+  const n=byId[id];const rel=new Set([id,...(n.deps||[]),...(dependents[id]||[])]);
+  document.querySelectorAll('.node').forEach(el=>{const nid=el.id.replace('node-','');
+    el.classList.toggle('dim',!rel.has(nid));el.classList.toggle('sel',nid===id);
+    el.classList.toggle('nbr',nid!==id&&rel.has(nid));});
+  svg.querySelectorAll('path').forEach(p=>{const on=p.dataset.from===id||p.dataset.to===id;
+    p.setAttribute('stroke',on?'var(--edge-active)':'var(--edge)');p.setAttribute('stroke-width',on?'2.5':'1.5');
+    p.style.opacity=on?'1':'.12';});
+}
+function select(id){if(!byId[id])return;sel=id;highlight(id);renderPanel(byId[id]);}
+const LVTXT={have:'已掌握',half:'半懂 · 用过不懂原理',none:'空白'};
+function chip(id){return byId[id]?'<span class="chip" onclick="select(\''+id+'\')">'+byId[id].label+'</span>':'';}
+function renderPanel(n){
+  const deps=(n.deps||[]).filter(d=>byId[d]);
+  const downs=(dependents[n.id]||[]);
+  const childCount=n.children?n.children.length:0;
+  let action;
+  if(childCount){
+    action='<button class="drillbtn" onclick="drill(\''+n.id+'\')">🔍 下钻 · 展开 '+childCount+' 个子概念 ▸</button>'
+      +'<div class="cta" style="margin-top:10px">想真正学透它?跟我说:<br><code>带我学 '+n.label+'</code></div>';
+  } else {
+    action='<div class="cta">想点亮它?跟我说:<br><code>带我学 '+n.label+'</code><br><br>'
+      +'我会把它接回你已会的绿色节点来讲,不空讲理论。学完你回来把它标绿。</div>';
+  }
+  document.getElementById('panel').innerHTML=
+    '<h2>'+n.label+'</h2>'+
+    '<span class="tag '+n.lv+'">'+LVTXT[n.lv]+'</span>'+
+    '<div class="panel-sec"><div class="h">为什么资深要会它</div><p>'+n.why+'</p></div>'+
+    '<div class="panel-sec"><div class="h">前置依赖 '+(deps.length?'':'· 无')+'</div><div class="chips">'+(deps.map(chip).join('')||'<span style="color:var(--muted);font-size:13px">起点节点</span>')+'</div></div>'+
+    '<div class="panel-sec"><div class="h">学会能解锁 '+(downs.length?'':'· 叶子')+'</div><div class="chips">'+(downs.map(chip).join('')||'<span style="color:var(--muted);font-size:13px">暂无下游</span>')+'</div></div>'+
+    action;
+}
+function panelDefault(){
+  document.getElementById('panel').innerHTML='<div class="empty"><strong>这是你的地图,不是我的课。</strong><br><br>'+
+    '点任意节点 → 看它<b>为什么重要 / 依赖谁 / 解锁谁</b>。<br>'+
+    '带 <b style="color:var(--accent)">▸</b> 的节点可以<b>下钻</b>进它完整的概念池。<br><br>'+
+    '<span style="color:var(--accent)">先随便点几个红的,感受一下你"不知道自己不知道"的有多大。</span></div>';
+}
+function panelHint(n){
+  const cc=n.children?n.children.length:0;
+  document.getElementById('panel').innerHTML='<div class="empty"><strong>'+n.label+' 的概念池('+cc+' 个)</strong><br><br>'+
+    '这就是 java-mastery 里一个知识点炸开的东西 —— 但你现在只看到<b>这一个</b>的,不是全部。<br><br>'+
+    '点子节点细看;带 ▸ 的还能再钻一层。看完点左上「总图」回去。</div>';
+}
+
+// ============ INIT ============
+renderCurrent();panelDefault();
+window.addEventListener('load',drawEdges);
+window.addEventListener('resize',drawEdges);
+</script>
+</body>
+</html>
